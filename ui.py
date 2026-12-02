@@ -20,6 +20,12 @@ def build_demo(db_path, ask_fn):
 
     with gr.Blocks(title="校園失物招領") as demo:
         gr.Markdown("# 校園失物招領系統")
+        gr.Markdown("""
+### 使用說明
+1. 登記失物：輸入拾獲的物品、地點及描述。
+2. 認領失物：輸入要認領的物品編號，並填寫認領人姓名。
+3. 查看統計：點擊「看統計」按鈕，即可查看各類別的物品統計。
+""")
         msg = gr.Textbox(label="請輸入（例如：我在圖書館撿到一把雨傘／我要認領 1 號）")
         name = gr.Textbox(label="認領人姓名（認領時填寫）")
         send = gr.Button("送出")
