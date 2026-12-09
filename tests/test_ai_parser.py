@@ -34,3 +34,12 @@ def test_parse_reply_round1(reply, user_text, field, expected):
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+@pytest.mark.parametrize("reply, user_text, field, expected", [
+    ("登記|雨傘", "撿到雨傘", "action", "未知"),
+    ("查詢|雨傘|圖書館|多餘欄位", "找雨傘", "action", "未知"),
+    ("刪除|雨傘|圖書館", "刪掉雨傘", "action", "未知"),
+    ("認領|未知|未知", "我要認領第abc號", "item_id", None),
+    ("登記|雨傘|圖書館", "   ", "raw_text", "   "),
+])
+def test_parse_reply_round2_edge_cases(reply, user_text, field, expected):
+    assert ai_parser.parse_reply(reply, user_text)[field] == expected
