@@ -38,3 +38,29 @@ def test_mark_claimed_twice(sample_db):
     assert item["claimer"] == "王小明"
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+def test_mark_claimed_nonexistent_item(db):
+    assert repository.mark_claimed(db, 99, "王小明") is False
+
+
+def test_find_items_no_match(sample_db):
+    items = repository.find_items(
+        sample_db, category="不存在的類別"
+    )
+    assert items == []
+
+
+def test_find_items_category_and_location(sample_db):
+    items = repository.find_items(
+        sample_db, category="雨傘", location="圖書館"
+    )
+    assert [item["id"] for item in items] == [1]
+
+
+def test_count_claimed_by_person(sample_db):
+    assert repository.count_claimed_by(sample_db, "王小明") == 0
+    assert repository.mark_claimed(sample_db, 1, "王小明") is True
+    assert repository.mark_claimed(sample_db, 2, "王小明") is True
+    assert repository.mark_claimed(sample_db, 3, "李小華") is True
+    assert repository.count_claimed_by(sample_db, "王小明") == 2
+    assert repository.count_claimed_by(sample_db, "李小華") == 1
