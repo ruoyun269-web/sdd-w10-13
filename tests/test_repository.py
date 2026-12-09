@@ -19,18 +19,22 @@ def test_get_item_not_found_returns_none(db):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
-def test_find_items_by_category(sample_db):
+def test_category_stats_empty_category(db):
+    stats = repository.category_stats(db)
+    assert len(stats) > 0
+    assert all(item["總件數"] == 0 for item in stats)
+
+
+def test_find_items_excludes_claimed(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "王小明") is True
     items = repository.find_items(sample_db, category="雨傘")
-    assert len(items) == 2
+    assert [item["id"] for item in items] == [3]
 
 
-def test_find_items_by_location(sample_db):
-    items = repository.find_items(sample_db, location="圖書館")
-    assert len(items) == 1
-
-
-def test_get_existing_item(sample_db):
+def test_mark_claimed_twice(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "王小明") is True
+    assert repository.mark_claimed(sample_db, 1, "李小華") is False
     item = repository.get_item(sample_db, 1)
-    assert item is not None
+    assert item["claimer"] == "王小明"
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
