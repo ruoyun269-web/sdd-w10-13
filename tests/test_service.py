@@ -23,5 +23,19 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
+def test_claim_limit(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    assert service.claim(sample_db, 2, "王小明")["ok"] is True
+    assert service.claim(sample_db, 3, "王小明")["ok"] is False
+
+
+def test_report_found_description_too_long(db):
+    result = service.report_found(db, "雨傘", "圖書館", "測" * 51)
+    assert result["ok"] is False
+
+
+def test_report_found_invalid_location(db):
+    result = service.report_found(db, "雨傘", "不存在的地點")
+    assert result["ok"] is False
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
