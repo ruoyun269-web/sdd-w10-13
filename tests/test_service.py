@@ -39,3 +39,38 @@ def test_report_found_invalid_location(db):
     assert result["ok"] is False
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+def test_report_found_description_boundary(db):
+    result = service.report_found(db, "雨傘", "圖書館", "測" * 50)
+    assert result["ok"] is True
+
+
+def test_report_found_invalid_category(db):
+    result = service.report_found(db, "不存在的類別", "圖書館")
+    assert result["ok"] is False
+
+
+@pytest.mark.parametrize("claimer", ["", "   ", None])
+def test_claim_invalid_claimer(sample_db, claimer):
+    result = service.claim(sample_db, 1, claimer)
+    assert result["ok"] is False
+
+
+def test_claim_missing_item_id(sample_db):
+    result = service.claim(sample_db, None, "王小明")
+    assert result["ok"] is False
+
+
+def test_claim_already_claimed(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    assert service.claim(sample_db, 1, "李小華")["ok"] is False
+
+
+def test_search_without_conditions(sample_db):
+    result = service.search(sample_db)
+    assert result["ok"] is False
+
+
+def test_search_no_match(sample_db):
+    result = service.search(sample_db, category="不存在的類別")
+    assert result["ok"] is True
+    assert result["data"]["items"] == []
