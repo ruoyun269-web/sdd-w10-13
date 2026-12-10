@@ -74,3 +74,7 @@ def test_search_no_match(sample_db):
     result = service.search(sample_db, category="不存在的類別")
     assert result["ok"] is True
     assert result["data"]["items"] == []
+
+# ---------------- W12 第一輪 ----------------
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3
